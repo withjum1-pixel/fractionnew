@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>분수나라 탐험대</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF8E7;
+    --choco:#5B3A29;
+    --raspberry:#E8546B;
+    --mint:#4FBBA6;
+    --butter:#FFB84C;
+    --sky:#4EA5D9;
+    --purple:#9B6DD6;
+    --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 8% 12%, #FFEFC9 0%, transparent 45%),
+      radial-gradient(circle at 92% 88%, #FFE1E6 0%, transparent 45%),
+      var(--cream);
+    font-family:'Gowun Dodum', sans-serif;
+    font-size:19px;
+    color:var(--choco);
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  h1,h2,h3, .jua{ font-family:'Jua', sans-serif; }
+
+  header{ text-align:center; padding:38px 20px 20px; }
+  header .badge{
+    display:inline-block; background:var(--raspberry); color:#fff;
+    font-family:'Jua',sans-serif; font-size:21px; padding:7px 18px;
+    border-radius:999px; margin-bottom:14px; letter-spacing:1px;
+  }
+  header h1{
+    font-size:clamp(35px, 6vw, 51px); margin:0 0 8px; color:var(--choco);
+    text-shadow: 3px 3px 0 #FFD9A0;
+  }
+  header p{ font-size:23px; color:#8a6a52; margin:0; }
+
+  .tabs{ display:flex; justify-content:center; gap:12px; margin:28px auto 8px; flex-wrap:wrap; padding:0 16px; }
+  .tab-btn{
+    font-family:'Jua', sans-serif; font-size:24px; padding:14px 26px; border-radius:20px;
+    border:3px solid var(--choco); background:#fff; color:var(--choco); cursor:pointer;
+    box-shadow:0 4px 0 var(--choco); transition:transform .08s ease;
+  }
+  .tab-btn:hover{ transform:translateY(-2px); }
+  .tab-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--choco); }
+  .tab-btn.active{ background:var(--raspberry); color:#fff; }
+
+  section.panel{ display:none; max-width:1080px; margin:0 auto; padding:10px 20px 40px; }
+  section.panel.active{ display:block; }
+
+  .section-divider{ border:none; border-top:3px dashed var(--choco); opacity:0.25; margin:46px 0; }
+
+  .section-title{ text-align:center; font-size:29px; margin:18px 0 6px; }
+  .section-desc{ text-align:center; color:#8a6a52; margin:0 0 26px; font-size:22px; }
+
+  .grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:22px; }
+  .card, .rw-card{
+    background:var(--card); border:3px solid var(--choco); border-radius:22px;
+    padding:20px 16px 22px; box-shadow:0 6px 0 rgba(91,58,41,0.18); position:relative; overflow:hidden;
+  }
+  .rw-card{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .num-tag{
+    position:absolute; top:-2px; left:-2px; background:var(--choco); color:#fff;
+    font-family:'Jua',sans-serif; font-size:20px; padding:5px 14px 7px 12px; border-bottom-right-radius:14px;
+  }
+  .shape-wrap{ width:100%; max-width:170px; margin:16px auto 12px; }
+  .shape-svg{ width:100%; height:auto; display:block; }
+
+  .fraction-input{ display:flex; flex-direction:column; align-items:center; gap:4px; margin:6px auto 10px; }
+  .fraction-input input{
+    width:68px; height:56px; text-align:center; font-family:'Jua', sans-serif; font-size:27px;
+    border:2.5px solid var(--choco); border-radius:10px; background:#FFFDF6; color:var(--choco);
+  }
+  .fraction-input input:focus{ outline:none; border-color:var(--sky); background:#eaf7ff; }
+  .frac-bar{ width:70px; border-top:3px solid var(--choco); margin:2px 0; }
+
+  .check-btn{
+    display:block; margin:8px auto 4px; font-family:'Jua',sans-serif; font-size:21px;
+    background:var(--mint); color:#fff; border:none; border-radius:14px; padding:10px 22px;
+    cursor:pointer; box-shadow:0 3px 0 #338c7a;
+  }
+  .check-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 #338c7a; }
+
+  .feedback{ text-align:center; font-family:'Jua', sans-serif; font-size:21px; min-height:28px; margin-top:4px; }
+  .feedback.correct{ color:#2f9e6b; }
+  .feedback.wrong{ color:var(--raspberry); }
+
+  .stamp{
+    position:absolute; top:10px; right:10px; font-family:'Jua',sans-serif; font-size:20px;
+    padding:6px 12px; border-radius:10px; transform:rotate(8deg); opacity:0;
+    transition:opacity .2s ease; border:2px solid;
+  }
+  .stamp.show{ opacity:1; }
+  .stamp.ok{ color:#2f9e6b; border-color:#2f9e6b; background:#eafff5;}
+  .stamp.no{ color:var(--raspberry); border-color:var(--raspberry); background:#fff0f2;}
+
+  .prompt-fraction{
+    display:flex; flex-direction:column; align-items:center; font-family:'Jua', sans-serif;
+    font-size:41px; color:var(--sky); line-height:1.05;
+  }
+  .prompt-fraction .bar{ width:64px; border-top:4px solid var(--sky); margin:2px 0; }
+  .bubble{
+    background:#FFF3D6; border:2.5px solid var(--butter); border-radius:16px; padding:15px 20px;
+    font-family:'Jua', sans-serif; font-size:26px; color:#8a5a12; position:relative; text-align:center;
+  }
+  .bubble::after{
+    content:""; position:absolute; bottom:-12px; left:50%; transform:translateX(-50%);
+    border-width:12px 10px 0 10px; border-style:solid; border-color:#FFB84C transparent transparent transparent;
+  }
+  .read-input{
+    width:100%; max-width:280px; padding:13px 15px; font-family:'Gowun Dodum', sans-serif; font-size:24px;
+    text-align:center; border:2.5px solid var(--choco); border-radius:12px; background:#FFFDF6; color:var(--choco);
+  }
+  .read-input:focus{ outline:none; border-color:var(--sky); background:#eaf7ff; }
+  .hint-mini{ font-size:17px; color:#a98a6d; }
+
+  .label-mini{ font-size:19px; color:#8a6a52; font-family:'Jua', sans-serif; }
+
+  .controls{ display:flex; justify-content:center; gap:14px; margin-top:32px; flex-wrap:wrap; }
+  .big-btn{
+    font-family:'Jua', sans-serif; font-size:23px; padding:15px 30px; border-radius:18px;
+    border:3px solid var(--choco); cursor:pointer; box-shadow:0 5px 0 var(--choco);
+  }
+  .big-btn.primary{ background:var(--raspberry); color:#fff; }
+  .big-btn.ghost{ background:#fff; color:var(--choco); }
+  .big-btn.gold{ background:var(--butter); color:var(--choco); }
+  .big-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--choco); }
+
+  .score-board{ text-align:center; font-family:'Jua', sans-serif; font-size:25px; margin-top:18px; color:var(--choco); }
+  .score-board span{ color:var(--raspberry); }
+
+  /* ---------- 분수 크기 비교 카드 ---------- */
+  .compare-row{ display:flex; align-items:center; justify-content:center; gap:16px; margin:14px 0 4px; flex-wrap:nowrap; }
+  .cmp-frac{ font-size:32px; }
+  .cmp-frac .bar{ width:46px; }
+  .cmp-buttons{ display:flex; flex-direction:column; gap:8px; }
+  .cmp-btn{
+    font-family:'Jua',sans-serif; font-size:24px; width:56px; height:46px; border-radius:12px;
+    border:2.5px solid var(--choco); background:#fff; color:var(--choco); cursor:pointer;
+  }
+  .cmp-btn.selected{ background:var(--sky); color:#fff; border-color:var(--sky); }
+  .cmp-btn:active{ transform:translateY(2px); }
+
+  /* ---------- Level challenge ---------- */
+  .level-progress{ display:flex; justify-content:center; gap:14px; margin:10px 0 18px; }
+  .level-dot{
+    width:48px; height:48px; border-radius:50%; border:3px solid var(--choco);
+    display:flex; align-items:center; justify-content:center; font-family:'Jua',sans-serif;
+    font-size:21px; background:#fff; color:var(--choco);
+  }
+  .level-dot.done{ background:var(--mint); color:#fff; }
+  .level-dot.current{ background:var(--raspberry); color:#fff; }
+
+  .name-entry-wrap{ max-width:480px; margin:20px auto; text-align:center; }
+  .name-entry-wrap input{
+    width:100%; padding:16px; font-family:'Jua',sans-serif; font-size:26px; text-align:center;
+    border:3px solid var(--choco); border-radius:16px; margin:16px 0; background:#FFFDF6;
+  }
+
+  .celebrate-wrap{ text-align:center; padding:30px 10px; }
+  .celebrate-medal{ font-size:70px; }
+  .celebrate-name{
+    font-family:'Jua',sans-serif; font-size:clamp(42px, 9vw, 72px); color:var(--raspberry);
+    text-shadow:4px 4px 0 #FFD9A0; margin:10px 0;
+  }
+  .celebrate-msg{ font-family:'Jua',sans-serif; font-size:28px; color:var(--choco); margin:10px 0 26px; line-height:1.5; }
+  .hof-list{
+    max-width:420px; margin:20px auto 0; background:#fff; border:3px solid var(--choco);
+    border-radius:18px; padding:16px 20px; text-align:left;
+  }
+  .hof-list h4{ text-align:center; font-size:23px; margin:0 0 10px; }
+  .hof-list li{ font-size:20px; padding:4px 0; }
+  .hof-note{ font-size:16px; color:#a98a6d; text-align:center; margin-top:8px; }
+
+  .confetti-layer{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:9999; }
+  .confetti-piece{
+    position:absolute; top:-20px; opacity:0.9; border-radius:2px;
+    animation-name:confetti-fall; animation-timing-function:ease-in; animation-fill-mode:forwards;
+  }
+  @keyframes confetti-fall{ to{ transform: translateY(110vh) rotate(720deg); opacity:0.5; } }
+
+  .firework-dot{
+    position:absolute; border-radius:50%; opacity:1;
+    animation: firework-fly 900ms ease-out forwards;
+    box-shadow:0 0 6px rgba(0,0,0,0.15);
+  }
+  @keyframes firework-fly{
+    to{ transform: translate(var(--dx), var(--dy)) scale(0.3); opacity:0; }
+  }
+
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="badge">3학년 분수 첫걸음</span>
+  <h1>🧭 분수나라 탐험대</h1>
+  <p>지도 속 도형에 숨은 분수를 찾아 함께 탐험해 보아요!</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="tab1">① 분수 이해하기</button>
+  <button class="tab-btn" data-tab="tab2">② 도전! 레벨업</button>
+</div>
+
+<!-- ===================== TAB 1 : 분수 이해하기 (통합) ===================== -->
+<section class="panel active" id="tab1">
+
+  <h2 class="section-title">🗺️ 색칠한 부분을 분수로 나타내기</h2>
+  <p class="section-desc">모양이 똑같이 몇으로 나뉘었는지, 그중 몇 칸이 색칠되었는지 세어서 분수 상자에 써 보세요.</p>
+  <div class="grid" id="shapeGrid"></div>
+  <div class="score-board" id="scoreBoard1">맞은 개수: <span id="scoreText1">0 / 0</span></div>
+  <div class="controls">
+    <button class="big-btn primary" onclick="checkAll('shape')">전체 확인하기</button>
+    <button class="big-btn ghost" onclick="resetSection('shape')">다시 풀기</button>
+  </div>
+
+  <hr class="section-divider">
+
+  <h2 class="section-title">✏️ 분수 읽고 쓰기</h2>
+  <p class="section-desc">분수가 보이면 한글로 읽어 쓰고, 읽는 말이 보이면 분수로 써 보세요. ("3분의 2", "삼분의 이", "3분의 이", "삼분의 2" 모두 정답이에요!)</p>
+  <div class="grid" id="rwGrid"></div>
+  <div class="score-board" id="scoreBoard2">맞은 개수: <span id="scoreText2">0 / 0</span></div>
+  <div class="controls">
+    <button class="big-btn primary" onclick="checkAll('rw')">전체 확인하기</button>
+    <button class="big-btn ghost" onclick="resetSection('rw')">다시 풀기</button>
+  </div>
+
+</section>
+
+<!-- ===================== TAB 2 : LEVEL CHALLENGE ===================== -->
+<section class="panel" id="tab2">
+  <div id="levelContainer"></div>
+</section>
+
+<script>
+/* ---------------- 탭 전환 ---------------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------------- 유틸 ---------------- */
+function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function randomColor(){
+  const palette=['#E8546B','#4FBBA6','#FFB84C','#4EA5D9','#9B6DD6'];
+  return palette[randInt(0,palette.length-1)];
+}
+function normalize(s){ return (s||'').replace(/\s+/g,'').trim(); }
+function sinoKorean(n){
+  const digits=['영','일','이','삼','사','오','육','칠','팔','구'];
+  if(n<10) return digits[n];
+  if(n<100){
+    const tens=Math.floor(n/10), ones=n%10;
+    let s = tens===1 ? '십' : digits[tens]+'십';
+    if(ones>0) s+=digits[ones];
+    return s;
+  }
+  return String(n);
+}
+function readingOf(num, den){ return `${den}분의 ${num}`; }
+function readTargets(num, den){
+  return [
+    normalize(`${den}분의${num}`),
+    normalize(`${sinoKorean(den)}분의${sinoKorean(num)}`),
+    normalize(`${den}분의${sinoKorean(num)}`),
+    normalize(`${sinoKorean(den)}분의${num}`),
+  ];
+}
+
+/* ---------------- SVG 도형 생성 ---------------- */
+function polygonPoints(n, rotateOffsetDeg, cx, cy, r){
+  const pts=[];
+  for(let k=0;k<n;k++){
+    const angle=(rotateOffsetDeg + k*360/n) * Math.PI/180;
+    pts.push([cx + r*Math.cos(angle), cy + r*Math.sin(angle)]);
+  }
+  return pts;
+}
+function renderPolygonSVG(n, colored, color, rotate){
+  const cx=100, cy=100, r=85;
+  const verts = polygonPoints(n, rotate, cx, cy, r);
+  let slices='';
+  for(let k=0;k<n;k++){
+    const p1=verts[k], p2=verts[(k+1)%n];
+    const fill = k<colored ? color : '#ffffff';
+    slices += `<polygon points="${cx},${cy} ${p1[0].toFixed(1)},${p1[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}" fill="${fill}" stroke="#5B3A29" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }
+  return `<svg viewBox="0 0 200 200" class="shape-svg">${slices}</svg>`;
+}
+function renderCircleSVG(n, colored, color){
+  const cx=100, cy=100, r=85;
+  let slices='';
+  for(let k=0;k<n;k++){
+    const a1=(-90 + k*360/n)*Math.PI/180;
+    const a2=(-90 + (k+1)*360/n)*Math.PI/180;
+    const x1=cx+r*Math.cos(a1), y1=cy+r*Math.sin(a1);
+    const x2=cx+r*Math.cos(a2), y2=cy+r*Math.sin(a2);
+    const largeArc = (360/n) > 180 ? 1 : 0;
+    const fill = k<colored ? color : '#ffffff';
+    slices += `<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${largeArc} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${fill}" stroke="#5B3A29" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }
+  return `<svg viewBox="0 0 200 200" class="shape-svg">${slices}</svg>`;
+}
+function renderGridSVG(rows, cols, colored, color){
+  const cellW = 200/cols, cellH = cellW, totalH = rows*cellH;
+  let cells='', idx=0;
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const fill = idx<colored ? color : '#ffffff';
+      cells += `<rect x="${(c*cellW).toFixed(1)}" y="${(r*cellH).toFixed(1)}" width="${cellW.toFixed(1)}" height="${cellH.toFixed(1)}" fill="${fill}" stroke="#5B3A29" stroke-width="2.5"/>`;
+      idx++;
+    }
+  }
+  return `<svg viewBox="0 0 200 ${totalH.toFixed(1)}" class="shape-svg">${cells}</svg>`;
+}
+function renderShapeSvg(p){
+  if(p.svgType==='polygon') return renderPolygonSVG(p.n, p.colored, p.color, p.rotate);
+  if(p.svgType==='circle') return renderCircleSVG(p.n, p.colored, p.color);
+  return renderGridSVG(p.rows, p.cols, p.colored, p.color);
+}
+
+/* ---------------- 분수 이해하기: 색칠한 부분 ---------------- */
+const shapeProblems = [
+  {svgType:'polygon', n:3, rotate:-90, colored:1, color:'#E8546B', den:3},
+  {svgType:'polygon', n:4, rotate:45,  colored:3, color:'#4FBBA6', den:4},
+  {svgType:'polygon', n:5, rotate:-90, colored:2, color:'#E8546B', den:5},
+  {svgType:'polygon', n:6, rotate:0,   colored:4, color:'#FFB84C', den:6},
+  {svgType:'circle',  n:8, colored:3, color:'#4EA5D9', den:8},
+  {svgType:'grid', rows:3, cols:3, colored:5, color:'#E8546B', den:9},
+  {svgType:'grid', rows:2, cols:3, colored:2, color:'#4FBBA6', den:6},
+  {svgType:'grid', rows:1, cols:5, colored:3, color:'#FFB84C', den:5},
+];
+
+function buildShapeGrid(){
+  const wrap = document.getElementById('shapeGrid');
+  wrap.innerHTML='';
+  shapeProblems.forEach((p, i)=>{
+    const card = document.createElement('div');
+    card.className='card';
+    card.innerHTML = `
+      <span class="num-tag">${i+1}</span>
+      <div class="shape-wrap">${renderShapeSvg(p)}</div>
+      <div class="fraction-input">
+        <input type="text" inputmode="numeric" maxlength="2" id="s${i}-num" placeholder="분자">
+        <div class="frac-bar"></div>
+        <input type="text" inputmode="numeric" maxlength="2" id="s${i}-den" placeholder="분모">
+      </div>
+      <button class="check-btn" onclick="checkShape(${i})">확인</button>
+      <div class="feedback" id="s${i}-fb"></div>
+      <div class="stamp" id="s${i}-stamp"></div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+function checkShape(i){
+  const p = shapeProblems[i];
+  const numEl = document.getElementById(`s${i}-num`);
+  const denEl = document.getElementById(`s${i}-den`);
+  const fb = document.getElementById(`s${i}-fb`);
+  const stamp = document.getElementById(`s${i}-stamp`);
+  const num = parseInt(numEl.value, 10);
+  const den = parseInt(denEl.value, 10);
+  const correct = (num === p.colored) && (den === p.den);
+  if(correct){
+    fb.textContent = `${p.den}분의 ${p.colored}, 정답이에요! 🎉`;
+    fb.className='feedback correct';
+    stamp.textContent='정답!'; stamp.className='stamp show ok';
+    numEl.style.borderColor='#2f9e6b'; denEl.style.borderColor='#2f9e6b';
+  }else{
+    fb.textContent = '색칠된 칸 수와 전체 칸 수를 다시 세어 보세요.';
+    fb.className='feedback wrong';
+    stamp.textContent='다시!'; stamp.className='stamp show no';
+    numEl.style.borderColor='#E8546B'; denEl.style.borderColor='#E8546B';
+  }
+  return correct;
+}
+
+/* ---------------- 분수 이해하기: 읽고 쓰기 ---------------- */
+const rwProblems = [
+  {mode:'write', num:1, den:3}, {mode:'read',  num:3, den:4},
+  {mode:'write', num:2, den:5}, {mode:'read',  num:5, den:6},
+  {mode:'write', num:4, den:7}, {mode:'read',  num:2, den:9},
+  {mode:'write', num:3, den:8}, {mode:'read',  num:7, den:10},
+];
+function buildRwGrid(){
+  const wrap = document.getElementById('rwGrid');
+  wrap.innerHTML='';
+  rwProblems.forEach((p,i)=>{
+    const card = document.createElement('div');
+    card.className='rw-card';
+    if(p.mode==='write'){
+      card.innerHTML = `
+        <span class="num-tag" style="left:0;top:0;">${i+1}</span>
+        <div class="label-mini">이 분수를 읽어 보세요</div>
+        <div class="prompt-fraction"><div>${p.num}</div><div class="bar"></div><div>${p.den}</div></div>
+        <input type="text" class="read-input" id="r${i}-ans" placeholder="한글 또는 숫자로 읽기">
+        <div class="hint-mini">예: 삼분의 일 / 3분의 1</div>
+        <button class="check-btn" onclick="checkRw(${i})">확인</button>
+        <div class="feedback" id="r${i}-fb"></div>
+        <div class="stamp" id="r${i}-stamp"></div>
+      `;
+    }else{
+      card.innerHTML = `
+        <span class="num-tag" style="left:0;top:0;">${i+1}</span>
+        <div class="label-mini">이렇게 읽는 분수를 써 보세요</div>
+        <div class="bubble">${readingOf(p.num,p.den)}</div>
+        <div class="fraction-input">
+          <input type="text" inputmode="numeric" maxlength="2" id="r${i}-num" placeholder="분자">
+          <div class="frac-bar"></div>
+          <input type="text" inputmode="numeric" maxlength="2" id="r${i}-den" placeholder="분모">
+        </div>
+        <button class="check-btn" onclick="checkRw(${i})">확인</button>
+        <div class="feedback" id="r${i}-fb"></div>
+        <div class="stamp" id="r${i}-stamp"></div>
+      `;
+    }
+    wrap.appendChild(card);
+  });
+}
+function checkRw(i){
+  const p = rwProblems[i];
+  const fb = document.getElementById(`r${i}-fb`);
+  const stamp = document.getElementById(`r${i}-stamp`);
+  let correct=false;
+  if(p.mode==='write'){
+    const ansEl = document.getElementById(`r${i}-ans`);
+    const targets = readTargets(p.num, p.den);
+    const given = normalize(ansEl.value);
+    correct = targets.includes(given);
+    ansEl.style.borderColor = correct ? '#2f9e6b' : '#E8546B';
+  }else{
+    const numEl = document.getElementById(`r${i}-num`);
+    const denEl = document.getElementById(`r${i}-den`);
+    const num = parseInt(numEl.value,10), den = parseInt(denEl.value,10);
+    correct = (num===p.num) && (den===p.den);
+    numEl.style.borderColor = correct ? '#2f9e6b' : '#E8546B';
+    denEl.style.borderColor = correct ? '#2f9e6b' : '#E8546B';
+  }
+  if(correct){
+    fb.textContent='정답이에요! 🎉'; fb.className='feedback correct';
+    stamp.textContent='정답!'; stamp.className='stamp show ok';
+  }else{
+    fb.textContent = p.mode==='write' ? '힌트: "◯분의 ◯" 순서로, 한글이나 숫자 모두 좋아요.' : '분자와 분모의 순서를 다시 확인해 보세요.';
+    fb.className='feedback wrong';
+    stamp.textContent='다시!'; stamp.className='stamp show no';
+  }
+  return correct;
+}
+
+/* ---------------- 전체 확인 / 초기화 (분수 이해하기) ---------------- */
+function checkAll(kind){
+  if(kind==='shape'){
+    let ok=0; shapeProblems.forEach((_,i)=>{ if(checkShape(i)) ok++; });
+    document.getElementById('scoreText1').textContent = `${ok} / ${shapeProblems.length}`;
+  }else{
+    let ok=0; rwProblems.forEach((_,i)=>{ if(checkRw(i)) ok++; });
+    document.getElementById('scoreText2').textContent = `${ok} / ${rwProblems.length}`;
+  }
+}
+function resetSection(kind){
+  if(kind==='shape'){ buildShapeGrid(); document.getElementById('scoreText1').textContent = `0 / ${shapeProblems.length}`; }
+  else{ buildRwGrid(); document.getElementById('scoreText2').textContent = `0 / ${rwProblems.length}`; }
+}
+
+/* ================= 도전! 레벨업 ================= */
+const levelConfig = [
+  {level:1, kind:'rw',            minDen:3, maxDen:10, count:8, desc:'분수를 보고 한글로 읽고, 읽는 말을 보고 분수로 써 보세요.'},
+  {level:2, kind:'unit-compare',  minDen:2, maxDen:10, count:8, desc:'단위분수는 분모가 클수록 크기가 작아진다는 것을 기억하며 비교해 보세요.'},
+  {level:3, kind:'denom-compare', minDen:3, maxDen:12, count:8, desc:'분모가 같은 분수는 분자가 클수록 더 큰 분수예요.'},
+];
+let currentLevel = 1;
+let levelQuestions = [];
+
+function makeRwProblem(minDen, maxDen){
+  const den = randInt(minDen, maxDen);
+  const num = randInt(1, den-1);
+  const mode = Math.random()<0.5 ? 'write' : 'read';
+  return { mode, num, den };
+}
+function makeUnitCompareProblem(minDen, maxDen){
+  let d1 = randInt(minDen, maxDen), d2;
+  do{ d2 = randInt(minDen, maxDen); } while(d2===d1);
+  const correct = d1<d2 ? '>' : '<';
+  return { d1, d2, correct, selected:null };
+}
+function makeDenomCompareProblem(minDen, maxDen){
+  const den = randInt(minDen, maxDen);
+  let n1 = randInt(1, den-1), n2;
+  if(Math.random()<0.15){ n2 = n1; }
+  else{ do{ n2 = randInt(1, den-1); } while(n2===n1); }
+  const correct = n1===n2 ? '=' : (n1>n2 ? '>' : '<');
+  return { den, n1, n2, correct, selected:null };
+}
+function generateLevelQuestions(cfg){
+  const qs=[];
+  for(let i=0;i<cfg.count;i++){
+    if(cfg.kind==='rw'){
+      qs.push({ kind:'rw', data: makeRwProblem(cfg.minDen, cfg.maxDen) });
+    }else if(cfg.kind==='unit-compare'){
+      qs.push({ kind:'unit-compare', data: makeUnitCompareProblem(cfg.minDen, cfg.maxDen) });
+    }else{
+      qs.push({ kind:'denom-compare', data: makeDenomCompareProblem(cfg.minDen, cfg.maxDen) });
+    }
+  }
+  return qs;
+}
+
+function levelDotsHtml(){
+  return [1,2,3].map(n=>{
+    const cls = n<currentLevel ? 'done' : (n===currentLevel ? 'current' : '');
+    const icon = n<currentLevel ? '✔' : n;
+    return `<div class="level-dot ${cls}">${icon}</div>`;
+  }).join('');
+}
+
+function renderLevelPanel(){
+  const cfg = levelConfig[currentLevel-1];
+  const container = document.getElementById('levelContainer');
+  container.innerHTML = `
+    <div class="level-progress">${levelDotsHtml()}</div>
+    <h2 class="section-title">🚀 레벨 ${currentLevel} 도전!</h2>
+    <p class="section-desc">${cfg.desc} ${cfg.count}문제 중 ${Math.ceil(cfg.count*0.8)}문제 이상 맞히면 통과해요.</p>
+    <div class="grid" id="levelGrid"></div>
+    <div class="score-board" id="levelScoreBoard"></div>
+    <div class="controls" id="levelControls">
+      <button class="big-btn primary" onclick="submitLevel()">레벨 확인하기</button>
+    </div>
+  `;
+  const grid = document.getElementById('levelGrid');
+  levelQuestions.forEach((q,i)=>{
+    const card = document.createElement('div');
+    if(q.kind==='rw'){
+      const p = q.data;
+      card.className='rw-card';
+      if(p.mode==='write'){
+        card.innerHTML = `
+          <span class="num-tag" style="left:0;top:0;">${i+1}</span>
+          <div class="label-mini">이 분수를 읽어 보세요</div>
+          <div class="prompt-fraction"><div>${p.num}</div><div class="bar"></div><div>${p.den}</div></div>
+          <input type="text" class="read-input" id="lv${i}-ans" placeholder="한글 또는 숫자로 읽기">
+          <div class="feedback" id="lv${i}-fb"></div>
+          <div class="stamp" id="lv${i}-stamp"></div>
+        `;
+      }else{
+        card.innerHTML = `
+          <span class="num-tag" style="left:0;top:0;">${i+1}</span>
+          <div class="label-mini">이렇게 읽는 분수를 써 보세요</div>
+          <div class="bubble">${readingOf(p.num,p.den)}</div>
+          <div class="fraction-input">
+            <input type="text" inputmode="numeric" maxlength="2" id="lv${i}-num" placeholder="분자">
+            <div class="frac-bar"></div>
+            <input type="text" inputmode="numeric" maxlength="2" id="lv${i}-den" placeholder="분모">
+          </div>
+          <div class="feedback" id="lv${i}-fb"></div>
+          <div class="stamp" id="lv${i}-stamp"></div>
+        `;
+      }
+    }else if(q.kind==='unit-compare'){
+      const p = q.data;
+      card.className='card';
+      card.innerHTML = `
+        <span class="num-tag">${i+1}</span>
+        <div class="label-mini" style="margin-top:14px;">두 단위분수의 크기를 비교해 보세요</div>
+        <div class="compare-row">
+          <div class="prompt-fraction cmp-frac"><div>1</div><div class="bar"></div><div>${p.d1}</div></div>
+          <div class="cmp-buttons">
+            <button class="cmp-btn" id="lv${i}-gt" onclick="selectCompare(${i},'>')">&gt;</button>
+            <button class="cmp-btn" id="lv${i}-eq" onclick="selectCompare(${i},'=')">=</button>
+            <button class="cmp-btn" id="lv${i}-lt" onclick="selectCompare(${i},'<')">&lt;</button>
+          </div>
+          <div class="prompt-fraction cmp-frac"><div>1</div><div class="bar"></div><div>${p.d2}</div></div>
+        </div>
+        <div class="feedback" id="lv${i}-fb"></div>
+        <div class="stamp" id="lv${i}-stamp"></div>
+      `;
+    }else{
+      const p = q.data;
+      card.className='card';
+      card.innerHTML = `
+        <span class="num-tag">${i+1}</span>
+        <div class="label-mini" style="margin-top:14px;">두 분수의 크기를 비교해 보세요</div>
+        <div class="compare-row">
+          <div class="prompt-fraction cmp-frac"><div>${p.n1}</div><div class="bar"></div><div>${p.den}</div></div>
+          <div class="cmp-buttons">
+            <button class="cmp-btn" id="lv${i}-gt" onclick="selectCompare(${i},'>')">&gt;</button>
+            <button class="cmp-btn" id="lv${i}-eq" onclick="selectCompare(${i},'=')">=</button>
+            <button class="cmp-btn" id="lv${i}-lt" onclick="selectCompare(${i},'<')">&lt;</button>
+          </div>
+          <div class="prompt-fraction cmp-frac"><div>${p.n2}</div><div class="bar"></div><div>${p.den}</div></div>
+        </div>
+        <div class="feedback" id="lv${i}-fb"></div>
+        <div class="stamp" id="lv${i}-stamp"></div>
+      `;
+    }
+    grid.appendChild(card);
+  });
+}
+
+function selectCompare(i, val){
+  levelQuestions[i].data.selected = val;
+  ['gt','eq','lt'].forEach(k=> document.getElementById(`lv${i}-${k}`).classList.remove('selected'));
+  const map = {'>':'gt','=':'eq','<':'lt'};
+  document.getElementById(`lv${i}-${map[val]}`).classList.add('selected');
+}
+
+function checkLevelQuestion(i){
+  const q = levelQuestions[i];
+  const fb = document.getElementById(`lv${i}-fb`);
+  const stamp = document.getElementById(`lv${i}-stamp`);
+  let correct=false;
+
+  if(q.kind==='rw'){
+    const p=q.data;
+    if(p.mode==='write'){
+      const ansEl=document.getElementById(`lv${i}-ans`);
+      const targets = readTargets(p.num,p.den);
+      correct = targets.includes(normalize(ansEl.value));
+      ansEl.style.borderColor = correct?'#2f9e6b':'#E8546B';
+    }else{
+      const numEl=document.getElementById(`lv${i}-num`), denEl=document.getElementById(`lv${i}-den`);
+      const num=parseInt(numEl.value,10), den=parseInt(denEl.value,10);
+      correct = (num===p.num) && (den===p.den);
+      numEl.style.borderColor = correct?'#2f9e6b':'#E8546B';
+      denEl.style.borderColor = correct?'#2f9e6b':'#E8546B';
+    }
+  }else{
+    const p = q.data;
+    correct = (p.selected === p.correct);
+  }
+
+  if(correct){
+    fb.textContent='정답! 🎉'; fb.className='feedback correct';
+    stamp.textContent='정답!'; stamp.className='stamp show ok';
+  }else{
+    fb.textContent='다시 생각해 보세요.'; fb.className='feedback wrong';
+    stamp.textContent='다시!'; stamp.className='stamp show no';
+  }
+  return correct;
+}
+
+function submitLevel(){
+  const cfg = levelConfig[currentLevel-1];
+  let ok=0;
+  levelQuestions.forEach((_,i)=>{ if(checkLevelQuestion(i)) ok++; });
+  const passLine = Math.ceil(cfg.count*0.8);
+  const passed = ok >= passLine;
+  document.getElementById('levelScoreBoard').innerHTML =
+    `맞은 개수: <span>${ok} / ${cfg.count}</span>` + (passed ? ' — 통과 🎉' : ' — 아쉬워요, 다시 도전!');
+  const controls = document.getElementById('levelControls');
+  if(passed){
+    controls.innerHTML = currentLevel<3
+      ? `<button class="big-btn gold" onclick="nextLevel()">다음 레벨로! →</button>`
+      : `<button class="big-btn gold" onclick="showHallOfFameEntry()">명예의 전당 입장하기 🏆</button>`;
+  }else{
+    controls.innerHTML = `<button class="big-btn ghost" onclick="retryLevel()">🔄 이 레벨에 다시 도전하기</button>`;
+  }
+}
+function nextLevel(){
+  currentLevel++;
+  levelQuestions = generateLevelQuestions(levelConfig[currentLevel-1]);
+  renderLevelPanel();
+}
+function retryLevel(){
+  levelQuestions = generateLevelQuestions(levelConfig[currentLevel-1]);
+  renderLevelPanel();
+}
+
+/* ---------------- 명예의 전당 ---------------- */
+function showHallOfFameEntry(){
+  const container = document.getElementById('levelContainer');
+  container.innerHTML = `
+    <div class="level-progress">${levelDotsHtml()}</div>
+    <div class="name-entry-wrap">
+      <h2 class="section-title">🏆 모든 레벨을 통과했어요!</h2>
+      <p class="section-desc">명예의 전당에 이름을 남겨 보세요.</p>
+      <input type="text" id="hofNameInput" maxlength="10" placeholder="이름을 입력하세요">
+      <div class="controls">
+        <button class="big-btn primary" onclick="finishChallenge()">명예의 전당에 등록하기</button>
+      </div>
+    </div>
+  `;
+}
+
+async function loadHallOfFame(){
+  try{
+    const res = await window.storage.get('fraction_hall_of_fame', true);
+    return res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){ return []; }
+}
+async function saveHallOfFame(list){
+  try{ await window.storage.set('fraction_hall_of_fame', JSON.stringify(list), true); }catch(e){ /* 저장 실패 시 무시 */ }
+}
+
+async function finishChallenge(){
+  const nameEl = document.getElementById('hofNameInput');
+  const name = (nameEl.value || '').trim() || '이름없는 분수 탐험가';
+  let list = await loadHallOfFame();
+  list.unshift({ name, date: new Date().toLocaleDateString('ko-KR') });
+  list = list.slice(0, 10);
+  await saveHallOfFame(list);
+  renderCelebration(name, list);
+  launchConfetti();
+}
+
+function renderCelebration(name, list){
+  const container = document.getElementById('levelContainer');
+  const listHtml = list.map(item=>`<li>🏅 ${item.name} <span style="color:#a98a6d;font-size:14px;">(${item.date})</span></li>`).join('');
+  container.innerHTML = `
+    <div class="celebrate-wrap">
+      <div class="celebrate-medal">🧭🏆🗺️</div>
+      <div class="celebrate-name">${name}</div>
+      <div class="celebrate-msg">분수의 개념을 정확히 이해하고 있어요!<br>분수나라를 정복한 최고의 탐험대장이에요! 🎊</div>
+      <div class="controls">
+        <button class="big-btn ghost" onclick="restartChallenge()">처음부터 다시 도전</button>
+      </div>
+      <div class="hof-list">
+        <h4>🏆 명예의 전당</h4>
+        <ul style="list-style:none; padding:0; margin:0;">${listHtml}</ul>
+        <p class="hof-note">이 목록은 이 앱을 사용하는 모두에게 공개돼요.</p>
+      </div>
+    </div>
+  `;
+}
+
+function restartChallenge(){
+  currentLevel = 1;
+  levelQuestions = generateLevelQuestions(levelConfig[0]);
+  renderLevelPanel();
+}
+
+/* ---------------- 폭죽 효과 ---------------- */
+const FW_COLORS=['#E8546B','#4FBBA6','#FFB84C','#4EA5D9','#9B6DD6','#FFD166','#FF8FA3'];
+
+function spawnConfettiRain(){
+  const layer=document.createElement('div');
+  layer.className='confetti-layer';
+  document.body.appendChild(layer);
+  for(let i=0;i<120;i++){
+    const piece=document.createElement('div');
+    piece.className='confetti-piece';
+    piece.style.left = Math.random()*100+'vw';
+    piece.style.background = FW_COLORS[randInt(0,FW_COLORS.length-1)];
+    piece.style.animationDuration = (2.5+Math.random()*2.2)+'s';
+    piece.style.animationDelay = (Math.random()*0.9)+'s';
+    piece.style.width = (9+Math.random()*8)+'px';
+    piece.style.height = (14+Math.random()*15)+'px';
+    layer.appendChild(piece);
+  }
+  setTimeout(()=>layer.remove(), 5600);
+}
+
+function spawnFireworkBurst(cx, cy){
+  const layer=document.createElement('div');
+  layer.className='confetti-layer';
+  document.body.appendChild(layer);
+  for(let i=0;i<28;i++){
+    const dot=document.createElement('div');
+    dot.className='firework-dot';
+    const angle = Math.random()*Math.PI*2;
+    const dist = 90 + Math.random()*110;
+    dot.style.setProperty('--dx', (Math.cos(angle)*dist).toFixed(1)+'px');
+    dot.style.setProperty('--dy', (Math.sin(angle)*dist).toFixed(1)+'px');
+    dot.style.left = cx+'px';
+    dot.style.top = cy+'px';
+    dot.style.background = FW_COLORS[randInt(0,FW_COLORS.length-1)];
+    const s = (10+Math.random()*8);
+    dot.style.width = s+'px';
+    dot.style.height = s+'px';
+    layer.appendChild(dot);
+  }
+  setTimeout(()=>layer.remove(), 1100);
+}
+
+function launchConfetti(){
+  spawnConfettiRain();
+  const burstCount = 6;
+  for(let b=0;b<burstCount;b++){
+    setTimeout(()=>{
+      const x = window.innerWidth * (0.12 + Math.random()*0.76);
+      const y = window.innerHeight * (0.15 + Math.random()*0.4);
+      spawnFireworkBurst(x, y);
+    }, b*320);
+  }
+}
+
+/* ---------------- 초기화 ---------------- */
+buildShapeGrid();
+buildRwGrid();
+levelQuestions = generateLevelQuestions(levelConfig[0]);
+renderLevelPanel();
+</script>
+</body>
+</html>
